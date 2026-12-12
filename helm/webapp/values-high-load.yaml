@@ -1,0 +1,6 @@
+# high load experiment:  ./deploy.sh -f helm/webapp/values-high-load.yaml
+loadGenerator:
+  config:
+    requestInterval: 1
+    computeDuration: 10
+    concurrentRequests: 10

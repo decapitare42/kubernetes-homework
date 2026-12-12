@@ -1,0 +1,12 @@
+# medium load experiment: kubectl apply -f k8s/experiments/load-medium.yaml
+#                     kubectl rollout restart deployment/python-load-generator -n dwp2kz
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: dwp2kz
+data:
+  BACKEND_URL: "http://python-backend:24281"
+  REQUEST_INTERVAL: "2"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "4"

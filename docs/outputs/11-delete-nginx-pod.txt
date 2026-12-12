@@ -1,0 +1,13 @@
+### elotte
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-79b5646fc9-vgd94   1/1     Running   0          25m
+pod "nginx-frontend-79b5646fc9-vgd94" deleted
+pod/nginx-frontend-79b5646fc9-97mgc condition met
+### utana
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-79b5646fc9-97mgc   1/1     Running   0          4s
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">

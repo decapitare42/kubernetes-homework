@@ -1,0 +1,7 @@
+{{ .Chart.Name }} is deployed in namespace "{{ .Release.Namespace }}".
+
+Frontend:  http://<NODE-IP>:{{ .Values.nginx.service.nodePort }}
+Backend :  http://{{ .Values.python.service.name }}:{{ .Values.python.service.port }} (inside the cluster)
+
+  kubectl get all,hpa -n {{ .Release.Namespace }}
+  kubectl top pods -n {{ .Release.Namespace }}

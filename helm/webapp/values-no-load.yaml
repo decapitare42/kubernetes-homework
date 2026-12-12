@@ -1,0 +1,3 @@
+# Stop the generated load (scale-down experiment):  ./deploy.sh -f helm/webapp/values-no-load.yaml
+loadGenerator:
+  replicas: 0

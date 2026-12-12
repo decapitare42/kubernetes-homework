@@ -1,0 +1,19 @@
+### helm upgrade
+Release 'webapp' exists in namespace 'dwp2kz' -> upgrading
+STATUS: deployed
+REVISION: 7
+### history
+4               Sat Dec 12 01:07:04 2026        superseded      DWP2KZHW-0.1.0  1.0             Upgrade complete
+5               Sat Dec 12 01:13:17 2026        superseded      DWP2KZHW-0.1.0  1.0             Upgrade complete
+6               Sat Dec 12 01:17:08 2026        superseded      DWP2KZHW-0.1.0  1.0             Upgrade complete
+7               Sat Dec 12 01:23:59 2026        deployed        DWP2KZHW-0.1.0  1.0             Upgrade complete
+### values
+  config:
+    backendUrl: ""
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 3
+### a futo load generator:
+COMPUTE_DURATION=5
+CONCURRENT_REQUESTS=3
+REQUEST_INTERVAL=3

@@ -1,0 +1,12 @@
+# high load experiment: kubectl apply -f k8s/experiments/load-high.yaml
+#                     kubectl rollout restart deployment/python-load-generator -n dwp2kz
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: dwp2kz
+data:
+  BACKEND_URL: "http://python-backend:24281"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "10"
+  CONCURRENT_REQUESTS: "10"

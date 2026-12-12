@@ -1,0 +1,26 @@
+### elotte
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-6f4769c756-25hqk   1/1     Running   0          4m10s
+python-backend-6f4769c756-fbgmc   1/1     Running   0          3m55s
+python-backend-6f4769c756-hhpmz   1/1     Running   0          24m
+python-backend-6f4769c756-nfl5h   1/1     Running   0          24m
+python-backend-6f4769c756-zz7b8   1/1     Running   0          4m10s
+NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 468%/50%   2         5         5          24m
+### torles: python-backend-6f4769c756-25hqk
+pod "python-backend-6f4769c756-25hqk" deleted
+{"hostname":"python-backend-6f4769c756-fbgmc","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-zz7b8","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-zz7b8","version":"1.0"}
+
+### utana
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-6f4769c756-fbgmc   1/1     Running   0          4m17s
+python-backend-6f4769c756-hhpmz   1/1     Running   0          25m
+python-backend-6f4769c756-nbwrn   1/1     Running   0          21s
+python-backend-6f4769c756-nfl5h   1/1     Running   0          24m
+python-backend-6f4769c756-zz7b8   1/1     Running   0          4m32s
+NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 348%/50%   2         5         5          25m

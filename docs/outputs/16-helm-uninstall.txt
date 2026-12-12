@@ -1,0 +1,13 @@
+### helm uninstall
+release "webapp" uninstalled
+### maradt a namespace-ben:
+NAME                                         READY   STATUS        RESTARTS   AGE
+pod/python-load-generator-547c89b7f9-7q5qk   1/1     Terminating   0          6m5s
+
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      43m
+### a namespace:
+NAME     STATUS   AGE
+dwp2kz   Active   43m
+### helm list:
+NAME    NAMESPACE       REVISION        UPDATED STATUS  CHART   APP VERSION

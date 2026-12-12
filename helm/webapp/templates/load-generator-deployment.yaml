@@ -1,0 +1,36 @@
+{{- if .Values.loadGenerator.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: python-load-generator
+    {{- include "webapp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.loadGenerator.replicas }}
+  selector:
+    matchLabels:
+      app: python-load-generator
+  template:
+    metadata:
+      labels:
+        app: python-load-generator
+      annotations:
+        # env vars from a ConfigMap are only read at container start, so a config
+        # change made through Helm restarts the load generator automatically
+        checksum/config: {{ include (print $.Template.BasePath "/load-generator-configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: load-generator
+          image: {{ include "webapp.pythonImage" . | quote }}   # same image as the backend
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          env:
+            - name: APP_MODE
+              value: "load-generator"
+          envFrom:
+            - configMapRef:
+                name: load-generator-config
+          resources:
+            {{- toYaml .Values.loadGenerator.resources | nindent 12 }}
+{{- end }}

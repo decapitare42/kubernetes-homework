@@ -1,0 +1,68 @@
+Using v3.16.3+gcfd0749
+NodePort 30410 is free (or already ours)
+Release 'webapp' exists in namespace 'dwp2kz' -> upgrading
+Release "webapp" has been upgraded. Happy Helming!
+NAME: webapp
+LAST DEPLOYED: Sat Dec 12 01:07:04 2026
+NAMESPACE: dwp2kz
+STATUS: deployed
+REVISION: 4
+TEST SUITE: None
+NOTES:
+DWP2KZHW is deployed in namespace "dwp2kz".
+
+Frontend:  http://<NODE-IP>:30410
+Backend :  http://python-backend:24281 (inside the cluster)
+
+  kubectl get all,hpa -n dwp2kz
+  kubectl top pods -n dwp2kz
+
+NAME: webapp
+LAST DEPLOYED: Sat Dec 12 01:07:04 2026
+NAMESPACE: dwp2kz
+STATUS: deployed
+REVISION: 4
+TEST SUITE: None
+NOTES:
+DWP2KZHW is deployed in namespace "dwp2kz".
+
+Frontend:  http://<NODE-IP>:30410
+Backend :  http://python-backend:24281 (inside the cluster)
+
+  kubectl get all,hpa -n dwp2kz
+  kubectl top pods -n dwp2kz
+
+NAME    NAMESPACE       REVISION        UPDATED                                 STATUS          CHART               APP VERSION
+webapp  dwp2kz          4               2026-12-12 01:07:04.778759104 +0000 UTC deployed        DWP2KZHW-0.1.0      1.0
+
+NAME                                         READY   STATUS        RESTARTS   AGE
+pod/nginx-frontend-79b5646fc9-vgd94          1/1     Running       0          20m
+pod/python-backend-6f4769c756-hhpmz          1/1     Running       0          20m
+pod/python-backend-6f4769c756-nfl5h          1/1     Running       0          19m
+pod/python-load-generator-67f6597df8-7rzng   1/1     Terminating   0          9m13s
+pod/python-load-generator-6fdcb46f55-485k7   1/1     Running       0          5s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.104.48.30    <none>        80:30410/TCP   20m
+service/python-backend   ClusterIP   10.109.169.11   <none>        24281/TCP      20m
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           20m
+deployment.apps/python-backend          2/2     2            2           20m
+deployment.apps/python-load-generator   1/1     1            1           20m
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-79b5646fc9          1         1         1       20m
+replicaset.apps/python-backend-6f4769c756          2         2         2       20m
+replicaset.apps/python-load-generator-5685b97d78   0         0         0       13m
+replicaset.apps/python-load-generator-67f6597df8   0         0         0       9m13s
+replicaset.apps/python-load-generator-6fdcb46f55   1         1         1       5s
+replicaset.apps/python-load-generator-7666cb6647   0         0         0       20m
+
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 27%/50%   2         5         2          20m
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      20m
+configmap/load-generator-config   4      20m
+configmap/nginx-config            2      20m

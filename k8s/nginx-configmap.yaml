@@ -1,0 +1,97 @@
+# Generated from ../nginx/nginx.conf and ../nginx/index.html - regenerate after editing them:
+#   kubectl create configmap nginx-config -n dwp2kz --from-file=../nginx/ --dry-run=client -o yaml > nginx-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: dwp2kz
+data:
+  nginx.conf: |
+    # Mounted as /etc/nginx/conf.d/default.conf (from the nginx-config ConfigMap)
+    # The backend is reached through its Kubernetes Service DNS name, never a Pod IP.
+    upstream python_backend {
+        server python-backend:24281;
+    }
+
+    server {
+        listen 80;
+        server_name _;
+
+        root  /usr/share/nginx/html;
+        index index.html;
+
+        location = / {
+            try_files /index.html =404;
+        }
+
+        location /api/ {
+            proxy_pass http://python_backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            # /api/compute may run up to 15 s (plus queueing under load)
+            proxy_read_timeout 90s;
+        }
+
+        location = /health {
+            proxy_pass http://python_backend;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Kubernetes homework</title>
+      <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+        h1 { margin-bottom: 4px; }
+        .sub { color: #666; margin-top: 0; }
+        .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 12px; }
+        button { padding: 10px 16px; border: 1px solid #326ce5; background: #326ce5; color: #fff; border-radius: 6px; cursor: pointer; font-size: 15px; }
+        button:disabled { opacity: .5; cursor: wait; }
+        input { width: 60px; padding: 8px; font-size: 15px; }
+        pre { background: #f4f6fa; border: 1px solid #dde3ee; padding: 16px; border-radius: 6px; min-height: 80px; white-space: pre-wrap; }
+      </style>
+    </head>
+    <body>
+      <h1>Kubernetes homework</h1>
+      <p class="sub">Two-tier web application: Nginx frontend &rarr; Python backend (version 2 page)</p>
+
+      <div class="buttons">
+        <button onclick="call('/api/message')">Get message</button>
+        <button onclick="call('/api/info')">Backend info</button>
+        <button onclick="call('/api/compute?seconds=' + document.getElementById('sec').value)">Run computation</button>
+        <label>seconds: <input id="sec" type="number" min="0" max="15" value="3"></label>
+      </div>
+      <p>Plain links: <a href="/api/message">/api/message</a> &middot; <a href="/api/info">/api/info</a> &middot;
+         <a href="/api/compute?seconds=3">/api/compute?seconds=3</a> &middot; <a href="/health">/health</a></p>
+
+      <pre id="out">Click a button&hellip;</pre>
+
+      <script>
+        async function call(path) {
+          const out = document.getElementById('out');
+          const buttons = document.querySelectorAll('button');
+          buttons.forEach(b => b.disabled = true);
+          out.textContent = 'GET ' + path + ' ...';
+          const t0 = performance.now();
+          try {
+            const r = await fetch(path);
+            const body = await r.text();
+            let pretty = body;
+            try { pretty = JSON.stringify(JSON.parse(body), null, 2); } catch (e) {}
+            out.textContent = 'GET ' + path + '  ->  HTTP ' + r.status +
+              '  (' + ((performance.now() - t0) / 1000).toFixed(2) + ' s)\n\n' + pretty;
+          } catch (e) {
+            out.textContent = 'Request failed: ' + e;
+          } finally {
+            buttons.forEach(b => b.disabled = false);
+          }
+        }
+      </script>
+    </body>
+    </html>

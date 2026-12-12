@@ -1,0 +1,6 @@
+# low load experiment:  ./deploy.sh -f helm/webapp/values-low-load.yaml
+loadGenerator:
+  config:
+    requestInterval: 10
+    computeDuration: 1
+    concurrentRequests: 1

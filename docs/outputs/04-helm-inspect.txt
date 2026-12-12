@@ -1,0 +1,76 @@
+NAME    NAMESPACE       REVISION        UPDATED                                 STATUS          CHART               APP VERSION
+webapp  dwp2kz          1               2026-12-12 00:46:53.938512654 +0000 UTC deployed        DWP2KZHW-0.1.0      1.0
+
+NAME: webapp
+LAST DEPLOYED: Sat Dec 12 00:46:53 2026
+NAMESPACE: dwp2kz
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+DWP2KZHW is deployed in namespace "dwp2kz".
+
+Frontend:  http://<NODE-IP>:30410
+Backend :  http://python-backend:24281 (inside the cluster)
+
+  kubectl get all,hpa -n dwp2kz
+  kubectl top pods -n dwp2kz
+
+COMPUTED VALUES:
+hpa:
+  enabled: true
+  maxReplicas: 5
+  minReplicas: 2
+  targetCPUUtilizationPercentage: 50
+loadGenerator:
+  config:
+    backendUrl: ""
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 1
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+nginx:
+  image:
+    pullPolicy: IfNotPresent
+    repository: nginx
+    tag: 1.27-alpine
+  replicas: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  service:
+    nodePort: 30410
+    port: 80
+    type: NodePort
+python:
+  containerPort: 5000
+  image:
+    pullPolicy: IfNotPresent
+    repository: docker.io/decapitare42/python-homework
+    tag: "1.0"
+  probes:
+    path: /health
+  replicas: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  service:
+    name: python-backend
+    port: 24281
+    type: ClusterIP

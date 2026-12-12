@@ -1,0 +1,11 @@
+Release 'webapp' not found in namespace 'dwp2kz' -> installing
+STATUS: deployed
+REVISION: 1
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-79dff7d6f5-tm88f         1/1     Running   0          13s
+pod/python-backend-6ff8c57cf9-9pn5w         1/1     Running   0          13s
+pod/python-backend-6ff8c57cf9-jtj5k         1/1     Running   0          13s
+pod/python-load-generator-d48f5b946-ff68j   1/1     Running   0          13s
+
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          13s

@@ -1,0 +1,95 @@
+# Plain manifests: kubectl apply -f k8s/  (before switching to Helm)
+kube@jump:~/dwp2kz-hw$ kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/
+kubectl get pods -n $NS -w
+namespace/dwp2kz created
+namespace/dwp2kz unchanged
+configmap/load-generator-config created
+deployment.apps/python-load-generator created
+configmap/nginx-config created
+deployment.apps/nginx-frontend created
+service/nginx-frontend created
+deployment.apps/python-backend created
+horizontalpodautoscaler.autoscaling/python-hpa created
+service/python-backend created
+NAME                                     READY   STATUS              RESTARTS   AGE
+nginx-frontend-7c94d544b6-6826k          0/1     ContainerCreating   0          1s
+python-backend-6f4769c756-jql5t          0/1     ContainerCreating   0          0s
+python-backend-6f4769c756-xsqwr          0/1     ContainerCreating   0          0s
+python-load-generator-6c58f88495-mq8fh   0/1     ContainerCreating   0          2s
+nginx-frontend-7c94d544b6-6826k          0/1     Running             0          5s
+nginx-frontend-7c94d544b6-6826k          1/1     Running             0          6s
+python-load-generator-6c58f88495-mq8fh   1/1     Running             0          15s
+python-backend-6f4769c756-xsqwr          0/1     Running             0          15s
+python-backend-6f4769c756-jql5t          0/1     Running             0          15s
+python-backend-6f4769c756-jql5t          1/1     Running             0          21s
+python-backend-6f4769c756-xsqwr          1/1     Running             0          21s
+python-backend-6f4769c756-v22tq          0/1     Pending             0          0s
+python-backend-6f4769c756-v22tq          0/1     Pending             0          0s
+python-backend-6f4769c756-zwq69          0/1     Pending             0          0s
+python-backend-6f4769c756-zwq69          0/1     Pending             0          0s
+python-backend-6f4769c756-v22tq          0/1     ContainerCreating   0          1s
+python-backend-6f4769c756-zwq69          0/1     ContainerCreating   0          1s
+python-backend-6f4769c756-zwq69          0/1     Running             0          12s
+python-backend-6f4769c756-v22tq          0/1     Running             0          13s
+python-backend-6f4769c756-vpwfj          0/1     Pending             0          0s
+python-backend-6f4769c756-vpwfj          0/1     Pending             0          1s
+python-backend-6f4769c756-vpwfj          0/1     ContainerCreating   0          1s
+python-backend-6f4769c756-v22tq          1/1     Running             0          17s
+python-backend-6f4769c756-zwq69          1/1     Running             0          17s
+python-backend-6f4769c756-vpwfj          0/1     Running             0          3s
+python-backend-6f4769c756-vpwfj          1/1     Running             0          11s
+
+kube@jump:~/dwp2kz-hw$ kubectl get all,hpa,cm -n $NS
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-7c94d544b6-6826k          1/1     Running   0          54m
+pod/python-backend-6f4769c756-jql5t          1/1     Running   0          54m
+pod/python-backend-6f4769c756-v22tq          1/1     Running   0          53m
+pod/python-backend-6f4769c756-vpwfj          1/1     Running   0          53m
+pod/python-backend-6f4769c756-xsqwr          1/1     Running   0          54m
+pod/python-backend-6f4769c756-zwq69          1/1     Running   0          53m
+pod/python-load-generator-6c58f88495-mq8fh   1/1     Running   0          54m
+
+NAME                     TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.100.53.73     <none>        80:30410/TCP   54m
+service/python-backend   ClusterIP   10.102.252.155   <none>        24281/TCP      54m
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           54m
+deployment.apps/python-backend          5/5     5            5           54m
+deployment.apps/python-load-generator   1/1     1            1           54m
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-7c94d544b6          1         1         1       54m
+replicaset.apps/python-backend-6f4769c756          5         5         5       54m
+replicaset.apps/python-load-generator-6c58f88495   1         1         1       54m
+
+NAME                                             REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 224%/50%   2         5         5          54m
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      54m
+configmap/load-generator-config   4      54m
+configmap/nginx-config            2      54m
+
+# curl through the NodePort (node IP 10.254.0.88)
+http://10.254.0.88:30410
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+{"hostname":"python-backend-6f4769c756-hxfvb","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-zwq69","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-v22tq","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-hxfvb","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-zwq69","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-v22tq","version":"1.0"}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">

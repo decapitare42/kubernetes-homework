@@ -1,0 +1,59 @@
+### /api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+### /api/info x10
+{"hostname":"python-backend-6f4769c756-9fz8b","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-6nzcn","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-hhpmz","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-9fz8b","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-hhpmz","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-m7w82","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-m7w82","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-m7w82","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-m7w82","version":"1.0"}
+
+{"hostname":"python-backend-6f4769c756-nfl5h","version":"1.0"}
+
+### /api/compute?seconds=10
+{"calculation":"prime numbers","execution_time":10.06,"hostname":"python-backend-6f4769c756-9fz8b","requested_seconds":10.0,"result":57732}
+
+real    0m10.077s
+user    0m0.004s
+sys     0m0.008s
+
+### /api/compute?seconds=100 (15 s-nel megall)
+{"calculation":"prime numbers","execution_time":15.0,"hostname":"python-backend-6f4769c756-6nzcn","requested_seconds":15.0,"result":72878}
+
+### backend podok
+NAME                              READY   STATUS    RESTARTS   AGE     IP             NODE     NOMINATED NODE   READINESS GATES
+python-backend-6f4769c756-6nzcn   1/1     Running   0          3m54s   10.244.3.127   node-3   <none>           <none>
+python-backend-6f4769c756-9fz8b   1/1     Running   0          4m56s   10.244.3.125   node-3   <none>           <none>
+python-backend-6f4769c756-hhpmz   1/1     Running   0          4m56s   10.244.4.134   node-4   <none>           <none>
+python-backend-6f4769c756-m7w82   1/1     Running   0          4m9s    10.244.2.177   node-2   <none>           <none>
+python-backend-6f4769c756-nfl5h   1/1     Running   0          4m9s    10.244.1.239   node-1   <none>           <none>
+### kubectl top
+NAME                                     CPU(cores)   MEMORY(bytes)
+nginx-frontend-79b5646fc9-vgd94          1m           4Mi
+python-backend-6f4769c756-6nzcn          292m         58Mi
+python-backend-6f4769c756-9fz8b          78m          58Mi
+python-backend-6f4769c756-hhpmz          177m         58Mi
+python-backend-6f4769c756-m7w82          290m         58Mi
+python-backend-6f4769c756-nfl5h          273m         58Mi
+python-load-generator-7666cb6647-htdp7   3m           32Mi
+NAME     CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%
+master   900m         22%    2079Mi          26%
+node-1   3832m        47%    2960Mi          18%
+node-2   752m         18%    2360Mi          30%
+node-3   3028m        37%    2739Mi          17%
+node-4   1802m        45%    2142Mi          27%
+### hpa
+NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 222%/50%   2         5         5          5m57s

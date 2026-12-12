@@ -1,0 +1,42 @@
+### elotte
+NAME                        DESIRED   CURRENT   READY   AGE
+python-backend-6f4769c756   5         5         5       30m
+{"hostname":"python-backend-6f4769c756-nshhg","version":"1.0"}
+
+### helm upgrade (image 2.0)
+Release 'webapp' exists in namespace 'dwp2kz' -> upgrading
+STATUS: deployed
+REVISION: 6
+STATUS: deployed
+REVISION: 6
+NAME    NAMESPACE       REVISION        UPDATED                                 STATUS          CHART               APP VERSION
+NAME                                         READY   STATUS        RESTARTS   AGE
+### rollout
+deployment "python-backend" successfully rolled out
+deployment.apps/python-backend
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+    Image:      docker.io/decapitare42/python-homework:2.0
+  Normal  ScalingReplicaSet  31m                  deployment-controller  Scaled up replica set python-backend-6f4769c756 to 2
+  Normal  ScalingReplicaSet  14m                  deployment-controller  Scaled down replica set python-backend-6f4769c756 to 3 from 5
+  Normal  ScalingReplicaSet  5m7s (x5 over 30m)   deployment-controller  Scaled up replica set python-backend-6f4769c756 to 4 from 2
+  Normal  ScalingReplicaSet  4m52s (x5 over 30m)  deployment-controller  Scaled up replica set python-backend-6f4769c756 to 5 from 4
+  Normal  ScalingReplicaSet  78s (x4 over 24m)    deployment-controller  Scaled down replica set python-backend-6f4769c756 to 2 from 5
+  Normal  ScalingReplicaSet  77s                  deployment-controller  Scaled up replica set python-backend-6ff8c57cf9 to 1
+  Normal  ScalingReplicaSet  65s                  deployment-controller  Scaled up replica set python-backend-6f4769c756 to 3 from 2
+  Normal  ScalingReplicaSet  64s                  deployment-controller  Scaled up replica set python-backend-6ff8c57cf9 to 2 from 1
+  Normal  ScalingReplicaSet  32s (x2 over 14m)    deployment-controller  Scaled down replica set python-backend-6f4769c756 to 2 from 3
+  Normal  ScalingReplicaSet  3s (x7 over 50s)     deployment-controller  (combined from similar events): Scaled down replica set python-backend-6f4769c756 to 0 from 1
+### utana
+NAME                        DESIRED   CURRENT   READY   AGE
+python-backend-6f4769c756   0         0         0       31m
+python-backend-6ff8c57cf9   5         5         5       77s
+{"application":"Kubernetes homework","message":"Hello from Python v2!"}
+
+{"hostname":"python-backend-6ff8c57cf9-mkjtk","version":"2.0"}
+
+{"hostname":"python-backend-6ff8c57cf9-mkjtk","version":"2.0"}
+
+{"hostname":"python-backend-6ff8c57cf9-znrxr","version":"2.0"}

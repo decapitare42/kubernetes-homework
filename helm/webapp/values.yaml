@@ -1,0 +1,64 @@
+# All tunable settings of the homework. Templates contain no hard-coded values.
+# Override on the command line, e.g.:  ./deploy.sh --set loadGenerator.config.requestInterval=2
+
+python:
+  image:
+    repository: docker.io/decapitare42/python-homework      # e.g. docker.io/<dockerhub-user>/python-homework
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2                        # initial replica count (the HPA manages it afterwards)
+  containerPort: 5000
+  service:
+    name: python-backend
+    type: ClusterIP
+    port: 24281                      # RandomPort-1
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+  probes:
+    path: /health
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  image:
+    repository: nginx
+    tag: "1.27-alpine"
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30410                  # RandomPort-2
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+loadGenerator:
+  enabled: true
+  replicas: 1                        # set to 0 to stop the load completely
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+  config:
+    # backendUrl defaults to http://<python.service.name>:<python.service.port>
+    backendUrl: ""
+    requestInterval: 1               # seconds between request batches
+    computeDuration: 5               # seconds of CPU work per request (max 15)
+    concurrentRequests: 3            # parallel requests per batch

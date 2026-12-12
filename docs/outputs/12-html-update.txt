@@ -1,0 +1,6 @@
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      26m
+configmap/load-generator-config   4      26m
+configmap/nginx-config            2      26m
+version 2 page
