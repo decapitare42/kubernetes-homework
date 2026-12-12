@@ -1,70 +1,63 @@
-KUBERNETES HOMEWORK - ANSWERS TO THE THEORY QUESTIONS
-=====================================================
+VÁLASZOK AZ ELMÉLETI KÉRDÉSEKRE
+================================
 
-RESOURCE MANAGEMENT (section 5)
--------------------------------
-1. CPU request vs. CPU limit
-   The request is the amount of CPU reserved for the container. The scheduler only
-   places the Pod on a node whose unreserved CPU is at least the sum of the requests,
-   and the request also sets the container's share (weight) when the node is busy.
-   The limit is the maximum the container may use; it is enforced by the CFS quota.
+ERŐFORRÁS-KEZELÉS
+-----------------
+1. Mi a különbség a CPU-kérés és a CPU-korlát között?
+   A kérés (request) az a mennyiség, amelyet a Kubernetes lefoglal a podnak. Az
+   ütemező csak olyan csomópontra teszi a podot, ahol ennyi szabad kapacitás van.
+   A korlát (limit) a felső határ: ennél többet a konténer nem kaphat.
 
-2. Container tries to use more CPU than its limit
-   CPU is a compressible resource: the container is throttled (it gets at most
-   limit x period CPU time per 100 ms period) and simply runs slower. It is NOT killed.
+2. Mi történik, ha egy konténer több CPU-t használna, mint a korlátja?
+   Lelassítják (throttling): nem kap több processzoridőt, de tovább fut. Nagy
+   terhelésnél a backend podok is 430–464m körül álltak meg az 500m-es korlát alatt.
 
-3. Container exceeds its memory limit
-   Memory is not compressible: the kernel OOM killer terminates the process, the
-   container status becomes OOMKilled (exit code 137) and the kubelet restarts it
-   (repeated kills lead to CrashLoopBackOff).
+3. Mi történik, ha egy konténer túllépi a memóriakorlátját?
+   A kernel leállítja (OOMKilled), majd a Kubernetes újraindítja. Ha ez ismétlődik,
+   a pod CrashLoopBackOff állapotba kerül.
 
-4. Why CPU requests are important for HPA
-   The HPA's "Utilization" target is a percentage of the CPU REQUEST:
-       utilization = average CPU usage of the Pods / CPU request
-   Without a request it cannot compute the percentage (TARGETS shows <unknown>) and
-   does not scale. With request 100m and target 50 %, the HPA aims at ~50m per Pod.
-   desiredReplicas = ceil(currentReplicas * currentUtilization / target), clamped
-   to [minReplicas, maxReplicas] = [2, 5].
+4. Miért fontos a CPU-kérés a HPA számára?
+   Mert a HPA a CPU-használatot a kéréshez viszonyítja:
+       kihasználtság = tényleges CPU-használat / CPU-kérés
+   100m-es kérésnél a 450m-es használat 450%-ot jelent. Kérés nélkül a HPA nem tud
+   százalékot számolni, és nem skáláz. A kívánt replikaszám:
+       felfelé kerekítve(jelenlegi replikák × kihasználtság / 50%),
+   2 és 5 közé szorítva.
 
-5. Component with the highest CPU in the high-load experiment
-   The python-backend Pods (prime-number calculation in /api/compute), each up to its
-   500m limit. The load generator mostly waits for HTTP responses; Nginx is not on
-   the load generator's path at all.
+5. Melyik komponens használja a legtöbb CPU-t nagy terhelésnél?
+   A python-backend, mert a prímszámokat ő számolja. A terhelésgenerátor
+   szinte csak a válaszokra vár (4m), az Nginx pedig nincs is az útjában (1m).
 
-FAULT TOLERANCE (section 7.3)
------------------------------
-* Role of a Deployment
-  Declares the desired state of a stateless application (Pod template, image,
-  replica count, update strategy) and manages rollouts and rollbacks by creating
-  and scaling ReplicaSets.
+HIBATŰRÉS
+---------
+* Mire való a Deployment?
+  Leírja, hogyan fusson az alkalmazás: melyik image-ből, hány példányban, milyen
+  beállításokkal. Frissítéskor új ReplicaSetet hoz létre, és fokozatosan átáll rá.
 
-* Role of a ReplicaSet
-  A controller that keeps exactly N Pods matching its label selector running:
-  if there are fewer it creates Pods, if there are more it deletes Pods. Every
-  Deployment revision (e.g. image 1.0 and 2.0) has its own ReplicaSet; during a
-  rolling update the new one is scaled up while the old one is scaled down.
+* Mire való a ReplicaSet?
+  Gondoskodik róla, hogy mindig pontosan annyi pod fusson, amennyi elő van írva:
+  ha kevesebb van, újat indít, ha több, leállít egyet. A Deployment minden
+  verziójához (például 1.0 és 2.0) tartozik egy ReplicaSet.
 
-* Role of a Service
-  A stable virtual IP and DNS name (python-backend, nginx-frontend) in front of a
-  changing set of Pods selected by labels. It load-balances between the Ready Pods,
-  so clients never need Pod IPs, which change whenever a Pod is recreated.
+* Mire való a Service?
+  Állandó címet és DNS-nevet ad a podok egy csoportjának (például python-backend),
+  és elosztja a kéréseket a működő podok között. Így senkinek sem kell tudnia a
+  podok IP-címét, ami minden újraindításkor megváltozik.
 
-* Why deleting a Pod does not permanently break the application
-  Pods are disposable. The ReplicaSet controller sees desired > actual and creates a
-  replacement immediately. Meanwhile the Service sends traffic only to the remaining
-  Ready Pods (the backend has at least 2 replicas), and the new Pod receives traffic
-  once its readiness probe (/health) succeeds. For the single Nginx replica there is
-  a short outage until the new Pod becomes Ready.
+* Miért nem okoz tartós hibát egy pod törlése?
+  Mert a ReplicaSet észreveszi, hogy eggyel kevesebb pod fut, és azonnal indít
+  egy újat. Közben a Service a megmaradt podokhoz irányítja a kéréseket, az új
+  pod pedig akkor kap forgalmat, amikor a readiness-próbája sikeres. A kísérletben
+  21 másodperc alatt állt helyre, és a szolgáltatás végig működött.
 
-* What happens to the HPA replica count when a Python Pod is deleted
-  Nothing. The HPA sets the desired replica count of the Deployment; deleting a Pod
-  does not change that number. The ReplicaSet recreates the Pod to reach the same
-  count. (The new Pod briefly has no metrics, which the HPA ignores in its
-  calculation.)
+* Mi történik a HPA replikaszámával, ha törlünk egy Python-podot?
+  Semmi. A HPA a Deployment kívánt replikaszámát állítja, a pod törlése ezt nem
+  változtatja meg. A ReplicaSet ugyanennyire pótolja a podokat (a kísérletben
+  végig 5 maradt).
 
-HELM UNINSTALL (section 9.5 F)
-------------------------------
-helm uninstall removes all resources of the release (3 Deployments with their
-ReplicaSets and Pods, 2 Services, 2 ConfigMaps, the HPA) and the release history
-secrets. The namespace remains, because it was created with --create-namespace and
-is not managed by the chart. ./deploy.sh can install the release again afterwards.
+HELM-ELTÁVOLÍTÁS
+----------------
+A helm uninstall mindent töröl, amit a release létrehozott: a három Deploymentet
+a ReplicaSetekkel és podokkal együtt, a két Service-t, a két ConfigMapet és a
+HPA-t. A névtér megmarad, mert azt a --create-namespace hozta létre, és nem része
+a chartnak. Utána a ./deploy.sh ugyanúgy újra telepíti az alkalmazást.
